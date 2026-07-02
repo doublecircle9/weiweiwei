@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>中国胃成长计划 · 个人健康饮食规划工具</title>
+<style>
+:root{
+  --bg:#160b31;--bg2:#25124b;--panel:#1c113b;--panel2:#261951;--ink:#fff9d0;--muted:#d1c7ff;
+  --cyan:#58f7ff;--green:#41ff97;--pink:#ff4ebf;--yellow:#ffe45d;--red:#ff6677;--blue:#42b8ff;--orange:#ff9f39;
+  --device:#ff52c0;--device-dark:#9d248f;--screen:#d6ffdc;--screen-dark:#13291a;--black:#000;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(circle at 20% 0%, #3b1f80 0%, transparent 24%),
+    radial-gradient(circle at 82% 14%, #0d6a8d 0%, transparent 20%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  min-height:100vh;padding:22px;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;
+  background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+button,input,select{font:inherit}
+.app{max-width:1360px;margin:auto;position:relative;z-index:1}
+.pixel-title{font-family:monospace;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);text-shadow:3px 3px 0 #000}
+.panel,.side-card,.report-card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:3px solid var(--cyan);box-shadow:0 0 0 3px #000,8px 8px 0 #000,0 0 24px rgba(88,247,255,.18);
+}
+.panel{padding:24px;margin-bottom:28px}
+.hero-top{display:flex;justify-content:space-between;gap:22px;align-items:flex-start}
+.hero h1{margin:8px 0 12px;font-size:38px;line-height:1.15;color:#fff}
+.hero p{margin:0;max-width:780px;color:var(--muted);line-height:1.85}
+.start-btn{
+  border:3px solid #000;background:linear-gradient(180deg,#ffe75b,#ffba17);color:#1d1635;font-weight:900;cursor:pointer;
+  box-shadow:0 0 0 3px var(--yellow),5px 5px 0 #000;padding:14px 18px;white-space:nowrap
+}
+.start-btn:active{transform:translate(4px,4px);box-shadow:0 0 0 3px var(--yellow),1px 1px 0 #000}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.info-box{background:rgba(255,255,255,.06);border:2px solid var(--cyan);padding:14px;box-shadow:0 0 0 2px #000 inset}
+.info-box b{display:block;color:#fff;margin-bottom:6px}
+.game{display:grid;grid-template-columns:500px 1fr;gap:26px;align-items:start}
+.device{background:linear-gradient(180deg,var(--device),#ff79d2);border:4px solid #000;border-radius:42px;padding:22px;box-shadow:0 0 0 4px #ff9fe8 inset,0 14px 0 var(--device-dark),0 24px 0 #000,0 0 28px rgba(255,79,191,.35);position:sticky;top:18px}
+.brand{text-align:center;font:900 14px monospace;letter-spacing:2px;color:#fff8cf;text-shadow:2px 2px 0 #000;margin-bottom:12px}
+.screen{border:5px solid #000;background:linear-gradient(180deg,#dcffe4,#c1ffcd);box-shadow:0 0 0 4px #29592f inset;min-height:760px;padding:12px;color:var(--screen-dark);display:flex;flex-direction:column;gap:10px}
+.screen-head{display:flex;justify-content:space-between;font:900 12px monospace}
+.step-chip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.step-btn{border:2px solid #18371f;background:#f2fff0;padding:6px 4px;font:900 10px monospace;text-align:center;cursor:pointer}
+.step-btn.active{background:var(--yellow);box-shadow:0 0 0 2px #18371f inset}
+.pet-space{height:150px;border:3px solid #17321d;background:rgba(0,0,0,.06);display:grid;place-items:center}
+.pixel-pet{display:grid;grid-template-columns:repeat(16,8px);grid-template-rows:repeat(16,8px);width:128px;height:128px;image-rendering:pixelated;transform:scale(1.16);transition:transform .2s}
+.pixel-pet.jump{animation:jump .38s steps(3)}
+@keyframes jump{50%{transform:scale(1.26) translateY(-7px)}}
+.status-line{text-align:center;font:900 12px monospace;min-height:18px}
+.message{border:2px solid #17321d;background:rgba(255,255,255,.45);padding:8px;font-size:12px;line-height:1.5;min-height:58px}
+.arcade-panel{border:3px solid #17321d;background:rgba(255,255,255,.45);padding:10px;min-height:390px;display:flex;flex-direction:column;gap:8px}
+.arcade-header{display:flex;justify-content:space-between;gap:8px;font:900 11px monospace}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pixel-field{display:flex;flex-direction:column;gap:5px}
+.pixel-field label{font:900 11px monospace}
+.pixel-input,.pixel-select{border:2px solid #17321d;background:#f4fff2;padding:7px 8px;font-size:12px;color:#17321d}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.goal-card,.choice-card,.summary-card{border:2px solid #17321d;background:#f0ffee;padding:10px;cursor:pointer}
+.goal-card.active,.choice-card.active{background:#ffe88f;box-shadow:0 0 0 2px #17321d inset}
+.goal-card b,.choice-card b{display:block}
+.goal-card small,.choice-card small{display:block;color:#37563f;margin-top:4px}
+.day-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mini-btn{border:2px solid #17321d;background:#efffed;padding:6px 10px;cursor:pointer;font:900 11px monospace;color:#17321d}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
+.slot-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot-btn{border:2px solid #17321d;background:#efffed;padding:6px 4px;cursor:pointer;font:900 10px monospace}
+.slot-btn.active{background:var(--yellow);box-shadow:0 0 0 2px #17321d inset}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto;padding-right:2px}
+.hint-box{border:2px dashed #17321d;background:rgba(255,255,255,.35);padding:8px;font-size:12px;line-height:1.5}
+.controls{display:flex;justify-content:center;gap:24px;margin-top:22px}
+.ctrl-wrap{text-align:center}.control{width:60px;height:60px;border-radius:50%;border:3px solid #000;background:linear-gradient(180deg,#fff6b7,#ffd85a);color:#1c1132;font:900 12px monospace;box-shadow:0 5px 0 #9d248f,0 0 0 2px #fff4ab inset;cursor:pointer}.control:active{transform:translateY(4px);box-shadow:0 1px 0 #9d248f,0 0 0 2px #fff4ab inset}.ctrl-label{margin-top:6px;font:900 11px monospace;color:#fff6d0;text-shadow:1px 1px 0 #000}
+.right{display:grid;gap:18px}
+.counter-box{padding:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border:3px solid var(--yellow);background:rgba(255,231,91,.12);box-shadow:0 0 0 3px #000 inset;font:900 12px monospace}
+.side-card{padding:16px}.side-card h2,.report-card h2{margin:0 0 12px;color:#fff;font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{background:rgba(255,255,255,.06);border:2px solid var(--cyan);box-shadow:0 0 0 2px #000 inset;padding:10px}.stat-head{display:flex;justify-content:space-between;font:900 12px monospace;margin-bottom:8px}.bar{height:14px;border:2px solid #000;background:#2d2350;box-shadow:0 0 0 2px var(--cyan) inset}.fill{height:100%}
+.report-card{padding:16px;line-height:1.75}.report-card h3{margin:0 0 8px;font-size:18px;color:#fff}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.report-block{border-top:2px dashed rgba(255,255,255,.18);padding-top:10px}.report-block b{display:block;color:var(--yellow)}.report-block ul{margin:6px 0 0;padding-left:18px}.badge{display:inline-block;padding:3px 8px;border:2px solid #000;background:var(--green);color:#12262f;font:900 11px monospace;box-shadow:2px 2px 0 #000}.note{font-size:12px;color:#d3c9ff;line-height:1.6;margin-top:12px}
+.plan-table{display:grid;grid-template-columns:110px repeat(4,1fr);gap:8px;margin-top:12px}.table-cell{background:rgba(255,255,255,.06);border:2px solid var(--cyan);box-shadow:0 0 0 2px #000 inset;padding:10px;font-size:13px;line-height:1.55}.table-head{font-weight:900;color:#fff;text-align:center}.pill{display:inline-block;border:2px solid #000;background:var(--yellow);color:#1c1634;padding:1px 6px;margin-left:6px;font:900 10px monospace}.warning{color:#ffd2da}.good{color:#9effbd}
+@media(max-width:1120px){.game{grid-template-columns:1fr}.device{position:relative;top:0}}
+@media(max-width:860px){.info-grid,.stats,.report-grid,.form-grid,.goal-grid,.choice-grid,.plan-table{grid-template-columns:1fr}.step-chip,.slot-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="panel hero">
+    <div class="hero-top">
+      <div>
+        <div class="pixel-title">ARCADE HEALTH PLANNER</div>
+        <h1>中国胃成长计划 · 个人健康饮食规划工具</h1>
+        <p>把原来的“地方胃游戏”升级为一个真正能解决用户痛点的个人健康饮食规划工具。用户先输入生活习惯与身体条件，再选择健康目标，然后通过拓麻歌子式的一周饮食交互，最后获得一份基于个人条件的 <b>7天 × 每餐</b> 饮食规划建议。</p>
+      </div>
+      <button class="start-btn" onclick="document.getElementById('game').scrollIntoView({behavior:'smooth'})">开始制定一周计划 ▶</button>
+    </div>
+    <div class="info-grid">
+      <div class="info-box"><b>1｜输入个人背景</b>工作时长、运动频率、身高体重、睡眠与熬夜情况。</div>
+      <div class="info-box"><b>2｜选择健康目标</b>减脂、增肌、养胃、均衡管理，不同目标会改变推荐逻辑。</div>
+      <div class="info-box"><b>3｜交互式周计划</b>像养成游戏一样规划一周饮食，并得到个性化每餐方案。</div>
+    </div>
+  </section>
+
+  <div class="game" id="game">
+    <aside class="device">
+      <div class="brand">CHINESE STOMACH · PERSONAL PLANNER</div>
+      <div class="screen">
+        <div class="screen-head"><span id="screenStep">PROFILE MODE</span><span id="screenProgress">DAY 1 / 7</span></div>
+        <div class="step-chip">
+          <button class="step-btn active" id="stepProfileBtn" onclick="goStep('profile')">PROFILE</button>
+          <button class="step-btn" id="stepGoalBtn" onclick="goStep('goal')">GOAL</button>
+          <button class="step-btn" id="stepPlanBtn" onclick="goStep('plan')">PLAN</button>
+          <button class="step-btn" id="stepResultBtn" onclick="goStep('result')">RESULT</button>
+        </div>
+        <div class="pet-space"><div id="pet" class="pixel-pet"></div></div>
+        <div class="status-line" id="status">BUILD YOUR PROFILE</div>
+        <div class="message" id="message">先输入基础信息，系统会根据你的生活习惯和健康目标生成更适合的一周饮食规划。</div>
+        <div class="arcade-panel">
+          <div class="arcade-header"><span id="panelTitle">PERSONAL PROFILE</span><span id="panelSub">STEP 1</span></div>
+          <div id="arcadeContent"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctrl-wrap"><button class="control" onclick="prevAction()">◀</button><div class="ctrl-label">PREV</div></div>
+        <div class="ctrl-wrap"><button class="control" onclick="mainAction()">OK</button><div class="ctrl-label">ACTION</div></div>
+        <div class="ctrl-wrap"><button class="control" onclick="nextAction()">▶</button><div class="ctrl-label">NEXT</div></div>
+      </div>
+    </aside>
+
+    <main class="right">
+      <div class="counter-box">
+        <span>BMI：<span id="bmiText">--</span></span>
+        <span>目标：<span id="goalText">未选择</span></span>
+        <span>本周进度：<span id="weekProgress">0 / 28 餐次</span></span>
+        <span>当前：<span id="currentMealText">早餐</span></span>
+      </div>
+
+      <section class="side-card">
+        <h2>饮食平衡仪表盘</h2>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="report-card" id="insightCard">
+        <h2>个人诊断与建议</h2>
+        <div id="insightContent">
+          <h3>等待开始</h3>
+          <p>先完成个人信息与目标设定，这里会自动生成你的生活方式分析和饮食痛点。</p>
+        </div>
+      </section>
+
+      <section class="report-card" id="weeklyCard">
+        <h2>一周每餐规划</h2>
+        <div id="weeklyContent">
+          <h3>尚未生成周计划</h3>
+          <p>完成一周交互后，这里会自动输出基于你个人条件的 7 天 × 4 餐推荐表。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const dayNames=['周一','周二','周三','周四','周五','周六','周日'];
+const mealOrder=['breakfast','lunch','dinner','snack'];
+const mealLabel={breakfast:'早餐',lunch:'午餐',dinner:'晚餐',snack:'加餐'};
+const goalMeta={
+  fatloss:{name:'减脂',desc:'控制总能量、稳定饱腹感、减少隐形油糖',weights:{protein:1.1,fiber:1.2,stomach:1,energy:.9,goal:1.4}},
+  muscle:{name:'增肌',desc:'提高优质蛋白与训练日恢复质量',weights:{protein:1.4,fiber:1,stomach:.9,energy:1.1,goal:1.4}},
+  stomach:{name:'养胃',desc:'减少刺激与不规律饮食，提高胃部舒适度',weights:{protein:.9,fiber:1,stomach:1.5,energy:1,goal:1.4}},
+  balance:{name:'均衡管理',desc:'兼顾能量、营养与日常可执行性',weights:{protein:1.1,fiber:1.1,stomach:1.1,energy:1.1,goal:1.2}}
+};
+const options={
+  workHours:[['6','≤6小时'],['8','7-8小时'],['10','9-10小时'],['12','11小时以上']],
+  exercise:[['0','几乎不运动'],['1','每周1-2次'],['3','每周3-4次'],['5','每周5次以上']],
+  sleep:[['early','23点前'],['mid','23点-1点'],['late','1点后']],
+  overtime:[['no','基本不会'],['sometimes','偶尔加班 / 熬夜'],['often','经常加班 / 熬夜']],
+  digestion:[['stable','基本稳定'],['sensitive','容易胀气/反酸'],['irregular','经常不规律进食']],
+  appetite:[['light','偏清淡'],['normal','正常'],['heavy','重口/外卖偏多']]
+};
+const meals={
+  breakfast:[
+    {id:'bf_oat',name:'燕麦酸奶+鸡蛋',icon:'🥣',desc:'高蛋白高饱腹',effects:{protein:10,fiber:9,stomach:6,energy:7,goal:10},tags:['fatloss','muscle','balance']},
+    {id:'bf_congee',name:'小米粥+鸡蛋+时蔬',icon:'🍲',desc:'温和养胃',effects:{protein:6,fiber:5,stomach:10,energy:7,goal:9},tags:['stomach','balance']},
+    {id:'bf_sandwich',name:'全麦三明治+牛奶',icon:'🥪',desc:'通勤友好',effects:{protein:8,fiber:7,stomach:6,energy:8,goal:8},tags:['fatloss','muscle','balance']},
+    {id:'bf_bun',name:'包子+豆浆',icon:'🥟',desc:'中式常规早餐',effects:{protein:6,fiber:4,stomach:6,energy:7,goal:6},tags:['balance','stomach']},
+    {id:'bf_youtiao',name:'油条+甜豆浆',icon:'🥖',desc:'高油高精碳',effects:{protein:2,fiber:1,stomach:2,energy:5,goal:1},tags:['none']},
+    {id:'bf_milktea',name:'奶茶+蛋糕',icon:'🧋',desc:'高糖早餐',effects:{protein:1,fiber:0,stomach:1,energy:4,goal:0},tags:['none']}
+  ],
+  lunch:[
+    {id:'ln_chicken',name:'鸡胸肉糙米饭套餐',icon:'🍱',desc:'高蛋白+蔬菜',effects:{protein:10,fiber:8,stomach:7,energy:8,goal:10},tags:['fatloss','muscle','balance']},
+    {id:'ln_tofu',name:'豆腐蔬菜杂粮碗',icon:'🥗',desc:'清爽均衡',effects:{protein:8,fiber:10,stomach:9,energy:7,goal:9},tags:['fatloss','stomach','balance']},
+    {id:'ln_noodle',name:'牛肉青菜面',icon:'🍜',desc:'有蛋白也易入口',effects:{protein:7,fiber:4,stomach:8,energy:8,goal:7},tags:['muscle','stomach','balance']},
+    {id:'ln_salmon',name:'三文鱼沙拉饭',icon:'🐟',desc:'优质脂肪',effects:{protein:9,fiber:8,stomach:6,energy:7,goal:9},tags:['fatloss','muscle','balance']},
+    {id:'ln_hotpot',name:'重辣火锅',icon:'🌶️',desc:'高油高盐',effects:{protein:5,fiber:3,stomach:1,energy:6,goal:2},tags:['none']},
+    {id:'ln_braised',name:'红烧肉盖饭',icon:'🍛',desc:'高油高能量',effects:{protein:5,fiber:1,stomach:3,energy:6,goal:2},tags:['none']}
+  ],
+  dinner:[
+    {id:'dn_fish',name:'清蒸鱼+蔬菜+米饭',icon:'🐟',desc:'晚餐稳妥选项',effects:{protein:10,fiber:7,stomach:9,energy:7,goal:10},tags:['fatloss','muscle','stomach','balance']},
+    {id:'dn_porridge',name:'山药粥+豆腐+青菜',icon:'🍲',desc:'温和修复',effects:{protein:6,fiber:6,stomach:10,energy:6,goal:9},tags:['stomach','balance']},
+    {id:'dn_chicken',name:'鸡腿肉+红薯+沙拉',icon:'🍗',desc:'高蛋白+复合碳水',effects:{protein:9,fiber:7,stomach:7,energy:8,goal:10},tags:['fatloss','muscle','balance']},
+    {id:'dn_tofu',name:'番茄牛肉/豆腐炖菜',icon:'🥘',desc:'家常易执行',effects:{protein:8,fiber:6,stomach:8,energy:7,goal:8},tags:['muscle','stomach','balance']},
+    {id:'dn_bbq',name:'烧烤+啤酒',icon:'🍢',desc:'夜宵型高负担',effects:{protein:4,fiber:0,stomach:1,energy:5,goal:1},tags:['none']},
+    {id:'dn_noodle',name:'方便面',icon:'🍜',desc:'高钠低营养密度',effects:{protein:2,fiber:1,stomach:2,energy:4,goal:1},tags:['none']}
+  ],
+  snack:[
+    {id:'sn_fruit',name:'水果',icon:'🍎',desc:'补充维生素',effects:{protein:1,fiber:7,stomach:8,energy:6,goal:8},tags:['fatloss','stomach','balance']},
+    {id:'sn_yogurt',name:'高蛋白酸奶',icon:'🥛',desc:'加餐稳妥',effects:{protein:7,fiber:1,stomach:7,energy:6,goal:8},tags:['fatloss','muscle','balance']},
+    {id:'sn_nuts',name:'坚果',icon:'🥜',desc:'少量优质脂肪',effects:{protein:4,fiber:3,stomach:6,energy:6,goal:6},tags:['muscle','balance']},
+    {id:'sn_banana',name:'香蕉',icon:'🍌',desc:'训练前后友好',effects:{protein:1,fiber:3,stomach:9,energy:7,goal:7},tags:['muscle','stomach','balance']},
+    {id:'sn_chips',name:'薯片',icon:'🍟',desc:'高油零食',effects:{protein:0,fiber:0,stomach:1,energy:3,goal:0},tags:['none']},
+    {id:'sn_latte',name:'含糖咖啡',icon:'☕',desc:'提神但糖多',effects:{protein:1,fiber:0,stomach:2,energy:5,goal:1},tags:['none']}
+  ]
+};
+const sprites={
+  egg:["................","................","......KKKK......","....KKWWWWKK....","...KWWWWWWWWK...","..KWWWWWWWWWWK..","..KWWWWWWWWWWK..",".KWWWWKWWKWWWWK.",".KWWWWWWWWWWWWK.",".KWWWWWKKWWWWWK.","..KWWWWWWWWWWK..","..KWWWWWWWWWWK..","...KWWWWWWWWK...","....KKWWWWKK....","......KKKK......","................"],
+  normal:["........KK......",".......KPPK.....",".......KPPK.....",".....KKPPPK.....","....KPPPPPKK....","...KPPPPPPPPK...","..KPPKPPPPKPPK..","..KPPPPPPPPPPK..","..KPPLPPPPPPLK..","..KPPPKKKKPPPK..","...KPPPPPPPPK...","...KPPPLLLPPK...","....KPPPPPPK....","....KK....KK....","...KPK....KPK...","....K......K...."],
+  healthy:["........KK......",".......KGGK.....",".......KGGK.....",".....KKGGGK.....","....KGGGGGKK....","...KGGGGGGGGK...","..KGGKGGGGKGGK..","..KGGGGGGGGGGK..","..KGGLGGGGGGLK..","..KGGGKKKKGGGK..","...KGGGGGGGGK...","...KGGGLLLGGK...","....KGGGGGGK....","..Y.KK....KK.Y..","...KGK....KGK...","....K......K...."],
+  fat:["........KK......",".......KYYK.....",".......KYYK.....",".....KKYYYK.....","...KKYYYYYYKK...","..KYYYYYYYYYYK..",".KYYKYYYYYYKYYK.",".KYYYYYYYYYYYYK.",".KYYLYYYYYYYYLYK",".KYYYYKKKKYYYYK.",".KYYYYYYYYYYYYK.","..KYYYYLLLLYYK..","...KYYYYYYYYK...","...KKK....KKK...","..KYK......KYK..","...K........K..."],
+  tired:["........KK......",".......KAAK.....",".......KAAK.....",".....KKAAAK.....","....KAAAAAKK....","...KAAAAAAAAK...","..KAAKAAAAKAAK..","..KAAAAAAAAAAK..","..KAALKAAAALAAK.","..KAAAKKKKAAAK..","...KAAAAAAAAK...","...KAAALLLAAK...","....KAAAAAAK....","....KK....KK....","...KAK....KAK...","....K......K...."]
+};
+const colors={'.':'transparent','K':'#17321d','P':'#ff77bf','L':'#ffd2e7','G':'#48f39d','Y':'#ffe75b','A':'#bfc7d8','W':'#fffadc'};
+
+let state={
+  step:'profile',
+  profile:{height:165,weight:55,workHours:'8',exercise:'1',sleep:'mid',overtime:'sometimes',digestion:'stable',appetite:'normal'},
+  goal:null,
+  currentDay:0,
+  currentMealIndex:0,
+  week:Array.from({length:7},()=>({breakfast:null,lunch:null,dinner:null,snack:null})),
+  metrics:{protein:50,fiber:50,stomach:50,energy:50,goal:50},
+  resultReady:false
+};
+
+function drawPet(kind){
+  const el=document.getElementById('pet'); el.innerHTML='';
+  (sprites[kind]||sprites.normal).forEach(row=>[...row].forEach(ch=>{const s=document.createElement('span');s.style.width='8px';s.style.height='8px';s.style.background=colors[ch]||'transparent';el.appendChild(s)}));
+}
+function animatePet(){const p=document.getElementById('pet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump');}
+function bmi(){const h=Number(state.profile.height)/100; if(!h) return null; return (Number(state.profile.weight)/(h*h)).toFixed(1)}
+function bmiText(){const b=Number(bmi()); if(!b) return '--'; if(b<18.5) return `${b} · 偏瘦`; if(b<24) return `${b} · 正常`; if(b<28) return `${b} · 超重`; return `${b} · 肥胖`;}
+function currentMealKey(){return mealOrder[state.currentMealIndex];}
+function currentMealItems(){return meals[currentMealKey()];}
+function setMessage(t){document.getElementById('message').textContent=t;}
+function goStep(step){
+  if(step==='goal' && !profileReady()){ setMessage('请先完成个人信息。'); return; }
+  if(step==='plan' && !state.goal){ setMessage('请先选择健康目标。'); return; }
+  if(step==='result' && !state.resultReady){ setMessage('请先完成一周饮食规划。'); return; }
+  state.step=step; render();
+}
+function profileReady(){return state.profile.height && state.profile.weight;}
+function analyzeProfile(){
+  const b=Number(bmi());
+  const insights=[];
+  const tips=[];
+  if(!b) return {title:'等待开始',insights:['请先输入基本资料。'],tips:[],pain:''};
+  if(b<18.5){insights.push('BMI 偏瘦，制定减脂计划时不建议过度控制。');tips.push('优先保证规律三餐与优质蛋白。');}
+  else if(b<24){insights.push('BMI 位于正常范围，更适合围绕体脂管理与饮食结构优化。');tips.push('关注油盐糖和晚间加餐质量。');}
+  else {insights.push('BMI 偏高，建议优先优化主食质量与烹调方式。');tips.push('减脂目标下需要增加蔬菜与高蛋白比例。');}
+  if(Number(state.profile.workHours)>=10 || state.profile.overtime==='often'){insights.push('工作时长较长，容易出现外卖依赖、进餐匆忙和晚餐过量。');tips.push('午餐优先选择完整套餐，下午准备健康加餐。');}
+  if(Number(state.profile.exercise)>=3){insights.push('运动频率较高，蛋白质与训练后恢复更重要。');tips.push('早餐、训练后加餐与晚餐应保证蛋白来源。');}
+  if(state.profile.sleep==='late' || state.profile.overtime!=='no'){insights.push('存在熬夜/晚睡情况，甜饮和夜宵冲动风险更高。');tips.push('深夜若饿，优先酸奶、香蕉、牛奶等温和加餐。');}
+  if(state.profile.digestion!=='stable'){insights.push('胃部敏感或进食不规律，需要减少刺激、过饱和高油高盐。');tips.push('优先粥汤、炖煮、蒸煮、软烂食物。');}
+  const pain = state.goal==='fatloss' ? '你最常见的痛点通常是“感觉吃得不多，但结构不对，热量容易超标”。'
+    : state.goal==='muscle' ? '你最常见的痛点通常是“训练了，但蛋白和恢复吃不够”。'
+    : state.goal==='stomach' ? '你最常见的痛点通常是“饮食不规律、刺激多，胃部舒服不了多久”。'
+    : '你最常见的痛点通常是“知道要吃健康，但很难坚持执行”。';
+  return {title:'个人生活方式诊断',insights,tips,pain};
+}
+function updateMetricsByMeal(item){
+  const w=state.goal?goalMeta[state.goal].weights:goalMeta.balance.weights;
+  Object.keys(state.metrics).forEach(k=>{
+    const base=item.effects[k]||0;
+    const gain=(k==='goal'? base*w.goal : base*(w[k]||1));
+    state.metrics[k]=Math.max(0,Math.min(100, Math.round(state.metrics[k]-4 + gain*0.8)));
+  });
+  if(state.profile.digestion!=='stable' && item.effects.stomach<5) state.metrics.stomach=Math.max(0,state.metrics.stomach-6);
+  if(Number(state.profile.workHours)>=10 && (currentMealKey()==='lunch' || currentMealKey()==='dinner') && item.effects.energy<6) state.metrics.energy=Math.max(0,state.metrics.energy-4);
+  if(Number(state.profile.exercise)>=3 && (currentMealKey()==='breakfast' || currentMealKey()==='dinner') && item.effects.protein<6) state.metrics.protein=Math.max(0,state.metrics.protein-5);
+}
+function chooseMeal(id){
+  const item=currentMealItems().find(x=>x.id===id);
+  state.week[state.currentDay][currentMealKey()]=id;
+  updateMetricsByMeal(item);
+  animatePet();
+  setMessage(`已选择 ${mealLabel[currentMealKey()]}：${item.icon}${item.name}。${feedbackText(item)}`);
+  autoAdvance();
+  render();
+}
+function feedbackText(item){
+  if(state.goal==='fatloss'){
+    if(item.effects.goal>=8) return '这顿更利于控制总能量并提高饱腹感。';
+    if(item.effects.goal<=2) return '这顿可能增加隐形油糖，建议后续做轻量化调整。';
+  }
+  if(state.goal==='muscle'){
+    if(item.effects.protein>=8) return '蛋白配置不错，有助于恢复与维持肌肉。';
+    if(item.effects.protein<=3) return '蛋白偏少，后续餐次建议补充。';
+  }
+  if(state.goal==='stomach'){
+    if(item.effects.stomach>=8) return '这顿对胃更温和。';
+    if(item.effects.stomach<=3) return '这顿对胃刺激较大，注意频率。';
+  }
+  return item.effects.goal>=8 ? '这顿整体结构较平衡。' : '这顿可以，但还有更优的替代方案。';
+}
+function autoAdvance(){
+  if(state.currentMealIndex<3){ state.currentMealIndex++; return; }
+  if(state.currentDay<6){ state.currentDay++; state.currentMealIndex=0; return; }
+  finalizePlan();
+}
+function prevAction(){
+  if(state.step==='plan'){
+    if(state.currentMealIndex>0){ state.currentMealIndex--; }
+    else if(state.currentDay>0){ state.currentDay--; state.currentMealIndex=3; }
+    render();
+  } else if(state.step==='goal'){ goStep('profile'); }
+  else if(state.step==='result'){ goStep('plan'); }
+}
+function nextAction(){
+  if(state.step==='profile') goStep('goal');
+  else if(state.step==='goal') goStep('plan');
+  else if(state.step==='plan'){
+    if(state.currentMealIndex<3){ state.currentMealIndex++; }
+    else if(state.currentDay<6){ state.currentDay++; state.currentMealIndex=0; }
+    render();
+  } else if(state.step==='result'){ resetAll(); }
+}
+function mainAction(){
+  if(state.step==='profile'){ goStep('goal'); }
+  else if(state.step==='goal'){ if(state.goal) goStep('plan'); else setMessage('请先选定健康目标。'); }
+  else if(state.step==='plan'){
+    const chosen=state.week[state.currentDay][currentMealKey()];
+    if(!chosen) setMessage(`请先为${dayNames[state.currentDay]}的${mealLabel[currentMealKey()]}选择一个方案。`);
+    else setMessage(`当前已选：${getMealById(chosen).name}。如需修改，直接点击其他选项即可。`);
+  } else if(state.step==='result'){ resetAll(); }
+}
+function resetAll(){
+  state={
+    step:'profile',
+    profile:{height:165,weight:55,workHours:'8',exercise:'1',sleep:'mid',overtime:'sometimes',digestion:'stable',appetite:'normal'},
+    goal:null,currentDay:0,currentMealIndex:0,
+    week:Array.from({length:7},()=>({breakfast:null,lunch:null,dinner:null,snack:null})),
+    metrics:{protein:50,fiber:50,stomach:50,energy:50,goal:50},resultReady:false
+  };
+  setMessage('已重置。请重新输入个人信息。'); render();
+}
+function getMealById(id){ for(const k of Object.keys(meals)){const found=meals[k].find(x=>x.id===id); if(found) return found;} return null; }
+function setGoal(key){ state.goal=key; setMessage(`已选择目标：${goalMeta[key].name}。下一步可以开始规划一周饮食。`); animatePet(); render(); }
+function mealCount(){ return state.week.reduce((s,d)=>s+Object.values(d).filter(Boolean).length,0); }
+function petKind(){
+  const avg=(state.metrics.protein+state.metrics.fiber+state.metrics.stomach+state.metrics.energy+state.metrics.goal)/5;
+  if(avg>=72) return 'healthy';
+  if(state.metrics.stomach<38 || state.metrics.energy<36) return 'tired';
+  if(state.metrics.goal<38) return 'fat';
+  return state.goal ? 'normal' : 'egg';
+}
+function renderStats(){
+  const colorMap={protein:'var(--blue)',fiber:'var(--green)',stomach:'var(--orange)',energy:'var(--cyan)',goal:'var(--yellow)'};
+  const labelMap={protein:'PROTEIN 蛋白',fiber:'FIBER 膳食纤维',stomach:'STOMACH 胃舒适度',energy:'ENERGY 精力稳定',goal:'GOAL FIT 目标匹配'};
+  document.getElementById('stats').innerHTML=Object.keys(state.metrics).map(k=>`<div class="stat"><div class="stat-head"><span>${labelMap[k]}</span><span>${state.metrics[k]}</span></div><div class="bar"><div class="fill" style="width:${state.metrics[k]}%;background:${colorMap[k]}"></div></div></div>`).join('');
+}
+function renderInsights(){
+  const box=document.getElementById('insightContent');
+  const res=analyzeProfile();
+  if(!profileReady()){
+    box.innerHTML='<h3>等待开始</h3><p>先完成个人信息与目标设定，这里会自动生成你的生活方式分析和饮食痛点。</p>'; return;
+  }
+  box.innerHTML=`<span class="badge">${state.goal?goalMeta[state.goal].name:'待选目标'}</span>
+    <h3>${res.title}</h3>
+    <p>${res.pain||'选择目标后会出现更具体的痛点分析。'}</p>
+    <div class="report-grid">
+      <div class="report-block"><b>你当前的状态</b><ul>${res.insights.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="report-block"><b>饮食规划重点</b><ul>${res.tips.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>
+    <p class="note">本工具适合做个人饮食规划与信息设计展示，不替代临床诊断与个体化营养处方。</p>`;
+}
+function bestCandidates(slot){
+  const goal=state.goal||'balance';
+  let pool=meals[slot].filter(m=>m.tags.includes(goal) || m.tags.includes('balance') || (goal==='balance' && m.tags.length>0));
+  if(goal==='stomach') pool=pool.filter(m=>m.effects.stomach>=6);
+  if(goal==='fatloss') pool=pool.sort((a,b)=>(b.effects.goal+b.effects.fiber)-(a.effects.goal+a.effects.fiber));
+  else if(goal==='muscle') pool=pool.sort((a,b)=>(b.effects.protein+b.effects.goal)-(a.effects.protein+a.effects.goal));
+  else if(goal==='stomach') pool=pool.sort((a,b)=>(b.effects.stomach+b.effects.goal)-(a.effects.stomach+a.effects.goal));
+  else pool=pool.sort((a,b)=>(b.effects.goal+b.effects.energy+b.effects.stomach)-(a.effects.goal+a.effects.energy+a.effects.stomach));
+  return pool;
+}
+function generateWeeklyPlan(){
+  const reco={};
+  const goal=state.goal||'balance';
+  const longWork=Number(state.profile.workHours)>=10;
+  const highExercise=Number(state.profile.exercise)>=3;
+  const sensitive=state.profile.digestion!=='stable';
+  dayNames.forEach((d,dayIndex)=>{
+    reco[d]={};
+    mealOrder.forEach(slot=>{
+      const currentId=state.week[dayIndex][slot];
+      const current=currentId?getMealById(currentId):null;
+      let pick=null;
+      if(current && current.tags.includes(goal) && (!sensitive || current.effects.stomach>=5)) pick=current;
+      else {
+        const list=bestCandidates(slot);
+        pick=list[(dayIndex + (slot==='snack'?1:0)) % Math.min(list.length,3)];
+      }
+      if(longWork && slot==='lunch' && pick.effects.energy<7){ const alt=bestCandidates(slot).find(x=>x.effects.energy>=7); if(alt) pick=alt; }
+      if(highExercise && (slot==='breakfast'||slot==='dinner') && pick.effects.protein<8){ const alt=bestCandidates(slot).find(x=>x.effects.protein>=8); if(alt) pick=alt; }
+      if(sensitive && pick.effects.stomach<7){ const alt=bestCandidates(slot).find(x=>x.effects.stomach>=8); if(alt) pick=alt; }
+      reco[d][slot]=pick;
+    });
+  });
+  return reco;
+}
+function summaryBullets(){
+  const allChosen=[];
+  state.week.forEach(day=>mealOrder.forEach(slot=>{if(day[slot]) allChosen.push(getMealById(day[slot]));}));
+  const poor=allChosen.filter(x=>x.effects.goal<=2).length;
+  const gentle=allChosen.filter(x=>x.effects.stomach>=8).length;
+  const highProtein=allChosen.filter(x=>x.effects.protein>=8).length;
+  const bullets=[];
+  if(poor>=6) bullets.push('你本周计划里高油/高糖/高刺激的选择偏多，建议先替换掉最常出现的那几餐。');
+  if(state.goal==='stomach' && gentle<8) bullets.push('养胃目标下，温和型餐次仍偏少，晚餐和加餐需要更稳。');
+  if(state.goal==='muscle' && highProtein<10) bullets.push('增肌目标下，高蛋白餐次不足，尤其是早餐与晚餐需要补强。');
+  if(state.goal==='fatloss' && poor<5) bullets.push('你的减脂规划方向总体不错，下一步重点是控制频率和份量，而不是极端节食。');
+  if(!bullets.length) bullets.push('你的一周规划整体比较平衡，重点是按计划执行并根据实际饱腹感做微调。');
+  return bullets;
+}
+function finalizePlan(){
+  state.resultReady=true;
+  state.step='result';
+  setMessage('一周饮食规划已完成。系统正在结合你的个人条件生成 7 天 × 每餐的建议。');
+  render();
+}
+function renderWeekly(){
+  const box=document.getElementById('weeklyContent');
+  if(!state.resultReady){box.innerHTML='<h3>尚未生成周计划</h3><p>完成一周交互后，这里会自动输出基于你个人条件的 7 天 × 4 餐推荐表。</p>'; return;}
+  const plan=generateWeeklyPlan();
+  const bullets=summaryBullets();
+  let html=`<span class="badge">${goalMeta[state.goal].name}计划已生成</span>
+  <h3>你的 7 天个性化饮食规划</h3>
+  <p>以下建议结合了你的生活方式、身体条件、健康目标，以及你在交互中做出的本周饮食选择。</p>
+  <div class="report-grid">
+    <div class="report-block"><b>本周重点</b><ul>${bullets.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div class="report-block"><b>执行提醒</b><ul>
+      <li>${state.goal==='fatloss'?'每餐先保证蛋白和蔬菜，再安排主食。':state.goal==='muscle'?'训练日前后别漏掉早餐、加餐和优质蛋白。':state.goal==='stomach'?'尽量固定吃饭时间，减少空腹太久和夜宵刺激。':'优先保证规律性，健康方案比完美方案更重要。'}</li>
+      <li>${Number(state.profile.workHours)>=10?'工作时间长时，建议提前准备午餐或健康加餐，避免随机外卖。':'可以通过提前备餐提高执行率。'} </li>
+      <li>${state.profile.sleep==='late' || state.profile.overtime!=='no'?'晚睡时如果真的饿，优先高蛋白酸奶/香蕉/牛奶，而非烧烤甜饮。':'晚间避免把“放松”变成“报复性进食”。'}</li>
+    </ul></div>
+  </div>
+  <div class="plan-table">
+    <div class="table-cell table-head">日期</div>
+    <div class="table-cell table-head">早餐</div>
+    <div class="table-cell table-head">午餐</div>
+    <div class="table-cell table-head">晚餐</div>
+    <div class="table-cell table-head">加餐</div>`;
+  dayNames.forEach(day=>{
+    html+=`<div class="table-cell table-head">${day}</div>`;
+    mealOrder.forEach(slot=>{
+      const m=plan[day][slot];
+      const chosenId=state.week[dayNames.indexOf(day)][slot];
+      const changed=chosenId && chosenId!==m.id;
+      html+=`<div class="table-cell">${m.icon} <b>${m.name}</b>${changed?'<span class="pill">优化版</span>':''}<br><span class="${m.effects.goal>=8?'good':'warning'}">${m.desc}</span></div>`;
+    });
+  });
+  html+=`</div><p class="note">说明：标注“优化版”的餐次表示系统根据你的目标与身体条件，对你原本选择做了更适合的替换或升级。</p>`;
+  box.innerHTML=html;
+}
+function renderProfileStep(){
+  return `
+    <div class="form-grid">
+      <div class="pixel-field"><label>身高（cm）</label><input class="pixel-input" type="number" value="${state.profile.height}" oninput="state.profile.height=this.value;renderMini()"></div>
+      <div class="pixel-field"><label>体重（kg）</label><input class="pixel-input" type="number" value="${state.profile.weight}" oninput="state.profile.weight=this.value;renderMini()"></div>
+      <div class="pixel-field"><label>工作时长</label><select class="pixel-select" onchange="state.profile.workHours=this.value;renderMini()">${options.workHours.map(([v,t])=>`<option value="${v}" ${state.profile.workHours===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="pixel-field"><label>运动频率</label><select class="pixel-select" onchange="state.profile.exercise=this.value;renderMini()">${options.exercise.map(([v,t])=>`<option value="${v}" ${state.profile.exercise===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="pixel-field"><label>睡眠时间</label><select class="pixel-select" onchange="state.profile.sleep=this.value;renderMini()">${options.sleep.map(([v,t])=>`<option value="${v}" ${state.profile.sleep===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="pixel-field"><label>加班 / 熬夜</label><select class="pixel-select" onchange="state.profile.overtime=this.value;renderMini()">${options.overtime.map(([v,t])=>`<option value="${v}" ${state.profile.overtime===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="pixel-field"><label>胃部状态</label><select class="pixel-select" onchange="state.profile.digestion=this.value;renderMini()">${options.digestion.map(([v,t])=>`<option value="${v}" ${state.profile.digestion===v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="pixel-field"><label>饮食习惯</label><select class="pixel-select" onchange="state.profile.appetite=this.value;renderMini()">${options.appetite.map(([v,t])=>`<option value="${v}" ${state.profile.appetite===v?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="hint-box">提示：这一步的目标不是做医学诊断，而是判断你在真实生活中的饮食痛点，例如：工作太长导致外卖依赖、熬夜导致夜宵冲动、运动频率高但蛋白吃不够等。</div>`;
+}
+function renderGoalStep(){
+  return `<div class="goal-grid">${Object.keys(goalMeta).map(k=>`<div class="goal-card ${state.goal===k?'active':''}" onclick="setGoal('${k}')"><b>${goalMeta[k].name}</b><small>${goalMeta[k].desc}</small></div>`).join('')}</div>
+  <div class="hint-box">建议：<br>• 如果你更在意体型和体脂，选 <b>减脂</b><br>• 如果你有训练需求，希望提升恢复与肌肉维持，选 <b>增肌</b><br>• 如果你常胃胀、反酸、饮食不规律，选 <b>养胃</b><br>• 如果你只是想形成更健康的日常节奏，选 <b>均衡管理</b></div>`;
+}
+function renderPlanStep(){
+  const day=dayNames[state.currentDay], slot=currentMealKey();
+  return `<div class="day-nav"><button class="mini-btn" onclick="jumpDay(-1)" ${state.currentDay===0?'disabled':''}>上一天</button><b>${day} · ${mealLabel[slot]}</b><button class="mini-btn" onclick="jumpDay(1)" ${state.currentDay===6?'disabled':''}>下一天</button></div>
+  <div class="slot-tabs">${mealOrder.map((m,i)=>`<button class="slot-btn ${state.currentMealIndex===i?'active':''}" onclick="state.currentMealIndex=${i};render()">${mealLabel[m]}</button>`).join('')}</div>
+  <div class="choice-grid">${currentMealItems().map(item=>{const active=state.week[state.currentDay][slot]===item.id; return `<div class="choice-card ${active?'active':''}" onclick="chooseMeal('${item.id}')"><b>${item.icon} ${item.name}</b><small>${item.desc}</small></div>`}).join('')}</div>
+  <div class="hint-box">当前任务：为 <b>${day}</b> 的 <b>${mealLabel[slot]}</b> 选择一个方案。完成后系统会自动推进到下一餐。你也可以返回修改已选内容。</div>`;
+}
+function renderResultStep(){
+  return `<div class="summary-card"><b>周计划已完成</b><small>点击右侧查看完整的一周每餐规划。</small></div>
+  <div class="summary-card"><b>你的个人目标</b><small>${state.goal?goalMeta[state.goal].name:'未设置'} · BMI ${bmiText()}</small></div>
+  <div class="summary-card"><b>本周完成度</b><small>${mealCount()} / 28 餐次已规划完成。</small></div>
+  <div class="hint-box">右侧会生成：<br>1. 你的生活方式诊断<br>2. 本周饮食痛点总结<br>3. 7 天 × 4 餐个性化推荐表<br>4. 哪些餐次被系统优化替换</div>`;
+}
+function jumpDay(offset){state.currentDay=Math.min(6,Math.max(0,state.currentDay+offset)); render();}
+function renderArcade(){
+  const content=document.getElementById('arcadeContent');
+  document.getElementById('stepProfileBtn').classList.toggle('active',state.step==='profile');
+  document.getElementById('stepGoalBtn').classList.toggle('active',state.step==='goal');
+  document.getElementById('stepPlanBtn').classList.toggle('active',state.step==='plan');
+  document.getElementById('stepResultBtn').classList.toggle('active',state.step==='result');
+  const map={profile:['PROFILE MODE','PERSONAL PROFILE','STEP 1','BUILD YOUR PROFILE'],goal:['GOAL MODE','HEALTH GOAL','STEP 2','SET YOUR GOAL'],plan:['PLAN MODE',`WEEKLY PLAN · ${dayNames[state.currentDay]}`,'STEP 3',`PLAN ${mealLabel[currentMealKey()]}`],result:['RESULT MODE','WEEKLY RESULT','STEP 4','SEE YOUR REPORT']};
+  const [screenStep,panelTitle,panelSub,status]=map[state.step];
+  document.getElementById('screenStep').textContent=screenStep;
+  document.getElementById('panelTitle').textContent=panelTitle;
+  document.getElementById('panelSub').textContent=panelSub;
+  document.getElementById('status').textContent=status;
+  document.getElementById('screenProgress').textContent=state.step==='plan' || state.step==='result' ? `DAY ${state.currentDay+1} / 7` : `DAY 1 / 7`;
+  if(state.step==='profile') content.innerHTML=renderProfileStep();
+  if(state.step==='goal') content.innerHTML=renderGoalStep();
+  if(state.step==='plan') content.innerHTML=renderPlanStep();
+  if(state.step==='result') content.innerHTML=renderResultStep();
+}
+function renderMini(){ render(); }
+function render(){
+  drawPet(petKind());
+  renderArcade();
+  renderStats();
+  renderInsights();
+  renderWeekly();
+  document.getElementById('bmiText').textContent=bmiText();
+  document.getElementById('goalText').textContent=state.goal?goalMeta[state.goal].name:'未选择';
+  document.getElementById('weekProgress').textContent=`${mealCount()} / 28 餐次`;
+  document.getElementById('currentMealText').textContent=mealLabel[currentMealKey()];
+}
+setMessage('先输入基础信息，系统会根据你的生活习惯和健康目标生成更适合的一周饮食规划。');
+render();
+</script>
+</body>
+</html>
